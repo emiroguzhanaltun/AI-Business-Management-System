@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Business Management</title>
+<style>
+:root{--bg:#f3f6fb;--nav:#111827;--blue:#315efb;--ink:#182235;--muted:#718096;--line:#e6ebf2;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Segoe UI,Arial;color:var(--ink)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:225px;background:var(--nav);color:#fff;padding:26px 18px}
+.brand{font-size:17px;font-weight:700;line-height:1.5;margin:0 0 35px}.brand span{color:#8da8ff}
+.nav{display:block;padding:12px 13px;margin:5px 0;border-radius:9px;color:#cbd5e1;text-decoration:none}.nav.active,.nav:hover{background:#26344c;color:white}
+main{margin-left:225px;padding:30px;max-width:1500px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+h1{font-size:25px;margin:0 0 5px}.sub{color:var(--muted)}.pill{background:#e5edff;color:#315efb;padding:8px 12px;border-radius:20px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:19px;box-shadow:0 3px 12px #1b2b4410}
+.k{color:var(--muted);font-size:12px}.v{font-size:25px;font-weight:700;margin-top:9px}.unit{font-size:13px;color:var(--muted);font-weight:500}
+.layout{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-bottom:18px}.panel h2{font-size:16px;margin:0 0 17px}
+.forms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+input,button{font:inherit;border-radius:8px;padding:10px;border:1px solid #dce3ed;width:100%;min-width:0}
+button{background:var(--blue);color:white;border:0;font-weight:600;cursor:pointer}button.danger{background:#fff0f0;color:#c43c3c;border:1px solid #ffdada}button.secondary{background:#edf2ff;color:#315efb}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}
+.inline{display:flex;gap:6px}.inline input{padding:7px}.inline button{width:auto;padding:7px 10px}
+.notice{padding:12px 15px;border-radius:9px;margin-bottom:16px;background:#e8f8ef;color:#187344}.error{background:#fff0f0;color:#b42318}
+.ai{display:flex;gap:10px}.ai input{flex:1}.answer{white-space:pre-wrap;background:#f4f7ff;border-radius:9px;padding:14px;margin-top:13px;line-height:1.6}
+.low{color:#c43c3c;font-weight:700}.empty{color:var(--muted);padding:12px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{position:static;width:auto;padding:15px}.brand{margin:0 0 10px}.nav{display:inline-block;margin:2px;padding:8px}main{margin:0;padding:16px}.cards{grid-template-columns:1fr 1fr}.forms{grid-template-columns:1fr}.top{align-items:flex-start;gap:10px}}
+</style></head>
+<body>
+<aside class="sidebar">
+ <div class="brand">AI BUSINESS<br><span>MANAGEMENT SYSTEM</span></div>
+ <a class="nav active" href="/">▦ &nbsp; Genel Bakış</a>
+ <a class="nav" href="#products">▣ &nbsp; Ürün Yönetimi</a>
+ <a class="nav" href="#sales">↗ &nbsp; Satış İşlemleri</a>
+ <a class="nav" href="#history">▤ &nbsp; Satış Geçmişi</a>
+ <a class="nav" href="#assistant">✧ &nbsp; AI Asistanı</a>
+</aside>
+<main>
+ <div class="top"><div><h1>Genel Bakış</h1><div class="sub">İşletmenizin güncel durumunu buradan yönetin.</div></div><div class="pill">● Yerel Sistem</div></div>
+ {% if message %}<div class="notice">{{ message }}</div>{% endif %}
+ {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+ <section class="cards">
+  <div class="card"><div class="k">SATIŞ İŞLEMİ</div><div class="v">{{ sale_count }}</div></div>
+  <div class="card"><div class="k">SATILAN ÜRÜN ADEDİ</div><div class="v">{{ total_quantity }}</div></div>
+  <div class="card"><div class="k">TOPLAM CİRO</div><div class="v">{{ "%.2f"|format(total_revenue) }} <span class="unit">TL</span></div></div>
+  <div class="card"><div class="k">BUGÜNKÜ CİRO</div><div class="v">{{ "%.2f"|format(today_revenue) }} <span class="unit">TL</span></div></div>
+ </section>
+ <section class="layout">
+  <div class="panel" id="products"><h2>Ürün Yönetimi</h2>
+   <form action="/products/add" method="post" class="forms">
+    <input name="name" placeholder="Ürün adı" required><input name="price" type="number" min="0" step="0.01" placeholder="Fiyat (TL)" required><input name="stock" type="number" min="0" placeholder="Stok" required>
+    <button style="grid-column:1/-1">＋ Ürün Ekle</button>
+   </form>
+   <table><thead><tr><th>ID</th><th>Ürün</th><th>Fiyat</th><th>Stok</th><th>İşlem</th></tr></thead><tbody>
+   {% for p in products %}<tr><td>{{ p.product_id }}</td><td>{{ p.name }}</td><td>{{ "%.2f"|format(p.price) }} TL</td><td class="{% if p.stock <= 5 %}low{% endif %}">{{ p.stock }}</td><td>
+    <details><summary style="cursor:pointer;color:#315efb">Düzenle</summary>
+     <form action="/products/update" method="post" style="min-width:190px;margin-top:8px">
+      <input type="hidden" name="product_id" value="{{ p.product_id }}">
+      <input name="name" value="{{ p.name }}" aria-label="Ürün adı">
+      <input name="price" type="number" min="0" step="0.01" value="{{ p.price }}" aria-label="Fiyat">
+      <input name="stock" type="number" min="0" value="{{ p.stock }}" aria-label="Stok">
+      <button class="secondary" style="margin:4px 0">Kaydet</button>
+     </form>
+    </details>
+    <form action="/products/delete" method="post" style="margin-top:5px"><input type="hidden" name="product_id" value="{{ p.product_id }}"><button class="danger" onclick="return confirm('Ürün silinsin mi?')">Sil</button></form>
+   </td></tr>{% else %}<tr><td colspan="5" class="empty">Henüz ürün yok.</td></tr>{% endfor %}
+   </tbody></table>
+  </div>
+  <div class="panel" id="sales"><h2>Hızlı Satış</h2>
+   <form action="/sales" method="post">
+    <label class="k">ÜRÜN</label><select name="product_id" required style="width:100%;padding:10px;border:1px solid #dce3ed;border-radius:8px;margin:7px 0 13px">
+    {% for p in products %}<option value="{{ p.product_id }}">{{ p.name }} — Stok: {{ p.stock }} — {{ "%.2f"|format(p.price) }} TL</option>{% endfor %}
+    </select><label class="k">SATIŞ ADEDİ</label><input type="number" name="quantity" min="1" required placeholder="Adet" style="margin:7px 0 13px">
+    <button>Satışı Tamamla</button>
+   </form>
+   <h2 style="margin-top:24px">Kritik Stok Uyarıları</h2>
+   {% for item in low_stock %}<p class="low">⚠ {{ item.name }} — {{ item.stock }} adet kaldı</p>{% else %}<p class="sub">Kritik stokta ürün bulunmuyor.</p>{% endfor %}
+  </div>
+ </section>
+ <section class="panel" id="history" style="margin-bottom:18px"><h2>Son Satışlar</h2>
+ <table><thead><tr><th>Satış ID</th><th>Ürün</th><th>Adet</th><th>Birim Fiyat</th><th>Toplam</th><th>Tarih</th></tr></thead><tbody>
+ {% for s in sales %}<tr><td>#{{ s.sale_id }}</td><td>{{ s.product_name }}</td><td>{{ s.quantity }}</td><td>{{ "%.2f"|format(s.unit_price) }} TL</td><td>{{ "%.2f"|format(s.total_price) }} TL</td><td>{{ s.sale_date.strftime("%d.%m.%Y %H:%M") }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Satış kaydı bulunmuyor.</td></tr>{% endfor %}
+ </tbody></table></section>
+ <section class="panel" id="assistant"><h2>✧ AI İşletme Asistanı</h2><p class="sub">İşletme verilerin hakkında soru sor. Yanıt Ollama üzerinden yerel olarak üretilir.</p>
+ <form action="/assistant" method="post" class="ai"><input name="question" placeholder="Örn: En çok hangi ürün satılmış?" required><button style="width:140px">Soruyu Gönder</button></form>
+ {% if ai_answer %}<div class="answer">{{ ai_answer }}</div>{% endif %}
+ </section>
+</main></body></html>

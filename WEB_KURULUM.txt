@@ -1,0 +1,32 @@
+AI BUSINESS MANAGEMENT SYSTEM - WEB SURUMU
+
+1) Bu klasordeki app.py ve templates klasorunu mevcut
+   C:\Users\emrog\AI_Business_Project klasorune kopyalayin.
+   Mevcut main.py, database.py, models ve .env dosyalarini silmeyin.
+   ai_assistant.py dosyasini bu paketteki guncel surumle degistirin.
+   requirements.txt dosyasini da guncelleyin.
+
+2) Docker SQL Server konteynerini baslatin:
+   docker start ai-business-mssql
+
+3) PowerShell:
+   cd C:\Users\emrog\AI_Business_Project
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+
+4) Ollama AI kullanilacaksa Ollama'nin calistigini kontrol edin:
+   ollama list
+
+5) Web sunucusunu baslatin:
+   python -m uvicorn app:app --host 127.0.0.1 --port 8000
+
+6) Tarayicidan acin:
+   http://127.0.0.1:8000
+
+Durdurmak icin PowerShell penceresinde CTRL+C.
+
+NOTLAR:
+- Mevcut SQL Server veritabanina baglanir; tablo silmez veya verileri sifirlamaz.
+- Uygulama yalnizca bu bilgisayardan erisilecek sekilde 127.0.0.1 adresine baglanir.
+- .env dosyanizi bu pakete koymayin ve kimseyle paylasmayin.
+- Eski terminal uygulamasi main.py ile calismaya devam eder.
