@@ -14,7 +14,8 @@ manager = ProductManager()
 ai_assistant = AIAssistant()
 
 
-@app.get("z")
+@app.get("/")
+
 def dashboard(request: Request, message: str = "", error: str = "", ai_answer: str = ""):
     products = manager.products
 
