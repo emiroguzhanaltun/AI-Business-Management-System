@@ -5,10 +5,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-def get_connection():
+def get_connection(database_override: str | None = None):
     driver = os.getenv("DB_DRIVER", "ODBC Driver 18 for SQL Server")
     server = os.getenv("DB_SERVER", "localhost,1433")
-    database = os.getenv("DB_NAME", "AI_Business_DB")
+    database = database_override or os.getenv("DB_NAME", "AI_Business_DB")
     username = os.getenv("DB_USER", "sa")
     password = os.getenv("DB_PASSWORD")
 
@@ -59,7 +59,6 @@ def initialize_database():
     try:
         cursor = connection.cursor()
 
-        # 1. Temel Tablolar (Yoksa olustur)
         cursor.execute("""
             IF OBJECT_ID('dbo.Products', 'U') IS NULL
             BEGIN
@@ -71,12 +70,14 @@ def initialize_database():
                     price DECIMAL(12,2) NOT NULL,
                     cost_price DECIMAL(12,2) NOT NULL DEFAULT 0,
                     stock INT NOT NULL,
+                    min_stock INT NOT NULL DEFAULT 5,
                     is_active BIT NOT NULL DEFAULT 1,
                     created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
 
                     CONSTRAINT CK_Products_Price CHECK (price >= 0),
                     CONSTRAINT CK_Products_CostPrice CHECK (cost_price >= 0),
-                    CONSTRAINT CK_Products_Stock CHECK (stock >= 0)
+                    CONSTRAINT CK_Products_Stock CHECK (stock >= 0),
+                    CONSTRAINT CK_Products_MinStock CHECK (min_stock >= 0)
                 );
             END;
 
@@ -119,13 +120,16 @@ def initialize_database():
             END;
         """)
 
-        # 2. Mevcut V1 Tablolari Icin Veri Kayipsiz Migration (Kolon Ekleme)
+        # Mevcut tablolar icin veri kayipsiz migration
         cursor.execute("""
             IF COL_LENGTH('dbo.Products', 'category') IS NULL
                 ALTER TABLE dbo.Products ADD category NVARCHAR(80) NOT NULL CONSTRAINT DF_Products_Category DEFAULT N'Genel';
 
             IF COL_LENGTH('dbo.Products', 'cost_price') IS NULL
                 ALTER TABLE dbo.Products ADD cost_price DECIMAL(12,2) NOT NULL CONSTRAINT DF_Products_CostPrice DEFAULT 0;
+
+            IF COL_LENGTH('dbo.Products', 'min_stock') IS NULL
+                ALTER TABLE dbo.Products ADD min_stock INT NOT NULL CONSTRAINT DF_Products_MinStock DEFAULT 5;
 
             IF COL_LENGTH('dbo.Products', 'is_active') IS NULL
                 ALTER TABLE dbo.Products ADD is_active BIT NOT NULL CONSTRAINT DF_Products_IsActive DEFAULT 1;
@@ -140,7 +144,6 @@ def initialize_database():
                 ALTER TABLE dbo.Sales ADD profit DECIMAL(14,2) NOT NULL CONSTRAINT DF_Sales_Profit DEFAULT 0;
         """)
 
-        # 3. Eski FK Kisitini ON DELETE SET NULL Olarak Guvenceye Al
         cursor.execute("""
             IF EXISTS (
                 SELECT 1

@@ -24,3 +24,30 @@ Python (FastAPI), Microsoft SQL Server (Docker) ve yerel Büyük Dil Modeli (Oll
 `.env.example` dosyasını `.env` olarak kopyalayıp kendi veritabanı ve panel şifrelerinizi girin:
 ```powershell
 Copy-Item .env.example .env
+
+# AI Business Management System (V3)
+
+Python (FastAPI), Microsoft SQL Server (Docker) ve yerel Büyük Dil Modeli (`Ollama / llama3.1:8b`) tabanlı; rol tabanlı yetkilendirme (RBAC), kâr marjı analizi, stok tükenme tahmini ve **Salt-Okunur Araç Çağıran (Tool-Calling) AI Ajanı** içeren işletme yönetim sistemi.
+
+## Mimari ve Temel Özellikler
+
+- **Salt-Okunur Araç Çağıran AI Ajanı (`ai_assistant.py`):** Doğal dildeki istekleri sınıflandırır (`BILGI_SORUSU`, `RAPOR_ANALIZ`, `ONERI_STRATEJI`, `KAPSAM_DISI`) ve parametreli salt-okunur Python araçları (`urun_bilgisi`, `satis_ozeti`, `en_cok_satanlar`, `kritik_stok`) üzerinden veritabanını sorgular.
+- **Bağlam ve Token Yönetimi:** Ollama isteklerinde `num_ctx=8192` açıkça tanımlanmıştır; istemler girintisiz JSON olarak iletilir ve token tüketimi adım bazında loglanır.
+- **Rol Tabanlı Yetkilendirme (RBAC) ve Oturum Güvenliği:** `admin` (tam yetki) ve `staff` (satış ve AI sorgulama) rolleri bulunur. AI yanıtları ve bildirimler URL parametreleri yerine sunucu taraflı oturumda (`session`) taşınır.
+- **Veri Bütünlüğü ve Denetim Günlüğü:** `UPDLOCK/ROWLOCK` ile eşzamanlı satış kilidi, `Decimal` para hesabı, ürün bazlı kritik stok eşiği (`min_stock`), Soft Delete arşivleme ve `AuditLogs` kaydı.
+- **Otomatik Test ve Benchmark (`pytest` & `evaluate_ai.py`):** İzole test veritabanlarında çalışan 9 birim testi ve 35 soruluk karşılaştırmalı AI değerlendirme paketi.
+
+## AI Asistan Değerlendirme Sonuçları (35 Soru)
+
+30 veritabanı doğrulamalı soru ve 5 veritabanı dışı soru üzerinde yerel `llama3.1:8b` modeliyle elde edilen deneysel sonuçlar:
+
+| Yöntem | Doğru Sayı Oranı (30 Soru) | "Bilgi Yok" Diyebilme (5 Soru) | Uydurma (Hallucination) Oranı | Ort. İstem Tokenı | Ort. Yanıt Süresi |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Bağlama Ekleme (Context Injection) | %16.7 | %60.0 | %71.4 | ~1153 token | 4.53 sn |
+| Salt-Okunur Araç Çağırma (Tool-Calling Agent) | %83.3 | %80.0 | %17.1 | ~1495 token | 8.45 sn |
+
+## Kurulum ve Çalıştırma
+
+### 1. Ortam Değişkenlerini Hazırlayın
+```powershell
+Copy-Item .env.example .env

@@ -11,6 +11,7 @@ class Product:
         stock,
         category="Genel",
         cost_price=0,
+        min_stock=5,
         is_active=True,
     ):
         self.product_id = product_id
@@ -19,6 +20,7 @@ class Product:
         self.price = price
         self.cost_price = cost_price
         self.stock = stock
+        self.min_stock = min_stock
         self.is_active = bool(is_active)
 
     @property
@@ -59,6 +61,21 @@ class Product:
         self._stock = value
 
     @property
+    def min_stock(self):
+        return self._min_stock
+
+    @min_stock.setter
+    def min_stock(self, value):
+        value = int(value if value is not None else 5)
+        if value < 0:
+            raise ValueError("Kritik stok siniri negatif olamaz!")
+        self._min_stock = value
+
+    @property
+    def is_low_stock(self) -> bool:
+        return self._stock <= self._min_stock
+
+    @property
     def unit_profit(self) -> Decimal:
         return (self._price - self._cost_price).quantize(Decimal("0.01"))
 
@@ -87,6 +104,7 @@ class Product:
         stock=None,
         category=None,
         cost_price=None,
+        min_stock=None,
     ):
         if name is not None and name.strip():
             self.name = name.strip()
@@ -98,6 +116,8 @@ class Product:
             self.cost_price = cost_price
         if stock is not None:
             self.stock = stock
+        if min_stock is not None:
+            self.min_stock = min_stock
 
     def show_info(self):
         print(
@@ -106,5 +126,5 @@ class Product:
             f"Fiyat: {self.price:.2f} TL | "
             f"Maliyet: {self.cost_price:.2f} TL | "
             f"Kar: %{self.margin_percent} | "
-            f"Stok: {self.stock}"
+            f"Stok: {self.stock} (Esik: {self.min_stock})"
         )

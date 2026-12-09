@@ -16,28 +16,28 @@
             align-items: center;
             justify-content: center;
             background: linear-gradient(135deg,#0f172a,#1e293b);
-            font: 14px Segoe UI,Arial;
-            color: #182235
+            font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+            color: #0f172a
         }
 
         .box {
             background: #fff;
             width: 100%;
-            max-width: 390px;
+            max-width: 400px;
             padding: 34px 30px;
             border-radius: 16px;
             box-shadow: 0 20px 50px rgba(0,0,0,.35)
         }
 
         .logo {
-            font-size: 19px;
+            font-size: 20px;
             font-weight: 800;
-            color: #111827;
-            margin-bottom: 6px
+            color: #0f172a;
+            margin-bottom: 4px
         }
 
             .logo span {
-                color: #315efb
+                color: #2563eb
             }
 
         .sub {
@@ -48,10 +48,11 @@
 
         label {
             display: block;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11.5px;
+            font-weight: 700;
             color: #475569;
-            margin-bottom: 6px
+            margin-bottom: 6px;
+            letter-spacing: .3px
         }
 
         input {
@@ -66,17 +67,17 @@
         button {
             width: 100%;
             padding: 12px;
-            background: #315efb;
+            background: #2563eb;
             color: #fff;
             border: 0;
             border-radius: 9px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
             font-size: 14px
         }
 
             button:hover {
-                background: #234be0
+                background: #1d4ed8
             }
 
         .err {
@@ -89,27 +90,32 @@
             font-size: 13px
         }
 
-        .hint {
-            margin-top: 18px;
+        .roles {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
             font-size: 12px;
-            color: #94a3b8;
-            text-align: center
+            color: #64748b;
+            line-height: 1.6
         }
     </style>
 </head>
 <body>
     <div class="box">
-        <div class="logo">AI BUSINESS <span>V2</span></div>
-        <div class="sub">İşletme Yönetim ve Karar Destek Sistemi</div>
+        <div class="logo">AI BUSINESS <span>SYSTEM</span></div>
+        <div class="sub">Rol Tabanlı İşletme Yönetim Paneli</div>
         {% if error %}<div class="err">{{ error }}</div>{% endif %}
         <form action="/login" method="post">
             <label>KULLANICI ADI</label>
-            <input name="username" placeholder="admin" required autofocus>
+            <input name="username" placeholder="admin veya personel" required autofocus>
             <label>ŞİFRE</label>
             <input name="password" type="password" placeholder="••••••••" required>
             <button type="submit">Oturum Aç</button>
         </form>
-        <div class="hint">Varsayılan giriş: admin / admin123 (.env ile değiştirilebilir)</div>
+        <div class="roles">
+            <strong>Yönetici (Tam Yetki):</strong> admin / admin123<br>
+            <strong>Satış Personeli (Satış & AI):</strong> personel / personel123
+        </div>
     </div>
 </body>
 </html>

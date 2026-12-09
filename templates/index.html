@@ -35,7 +35,6 @@
             color: var(--ink)
         }
 
-        /* Sidebar */
         .sidebar {
             position: fixed;
             inset: 0 auto 0 0;
@@ -91,15 +90,25 @@
             color: #94a3b8
         }
 
-            .userbox a {
-                color: #f87171;
-                text-decoration: none;
-                display: inline-block;
-                margin-top: 6px;
-                font-weight: 600
-            }
+        .role-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #1e293b;
+            color: #60a5fa;
+            margin-top: 4px
+        }
 
-        /* Main */
+        .userbox a {
+            color: #f87171;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 8px;
+            font-weight: 600
+        }
+
         main {
             margin-left: 230px;
             padding: 32px;
@@ -157,15 +166,11 @@
                 border-color: #bfdbfe
             }
 
-        /* Alerts */
         .alert {
             padding: 13px 16px;
             border-radius: 10px;
             margin-bottom: 20px;
-            font-weight: 500;
-            display: flex;
-            justify-content: space-between;
-            align-items: center
+            font-weight: 500
         }
 
             .alert.ok {
@@ -180,7 +185,6 @@
                 border: 1px solid #fecaca
             }
 
-        /* KPI Grid */
         .kpis {
             display: grid;
             grid-template-columns: repeat(4,1fr);
@@ -221,7 +225,6 @@
             color: var(--green)
         }
 
-        /* Cards & Grids */
         .grid-2 {
             display: grid;
             grid-template-columns: 1.4fr 1fr;
@@ -260,7 +263,6 @@
             margin: 0
         }
 
-        /* Tabs */
         .tabs {
             display: flex;
             gap: 6px;
@@ -287,10 +289,9 @@
                 box-shadow: 0 1px 2px rgba(0,0,0,.06)
             }
 
-        /* Forms & Inputs */
         .form-row {
             display: grid;
-            grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr auto;
+            grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr 1fr auto;
             gap: 10px;
             align-items: end;
             background: #f8fafc;
@@ -347,7 +348,6 @@
             font-size: 13.5px
         }
 
-        /* Buttons */
         .btn {
             padding: 9px 16px;
             border-radius: 9px;
@@ -403,7 +403,6 @@
                 background: #fee2e2
             }
 
-        /* Tables */
         .table-wrap {
             overflow-x: auto
         }
@@ -446,7 +445,6 @@
             align-items: center
         }
 
-        /* Badges */
         .badge {
             padding: 3px 9px;
             border-radius: 99px;
@@ -475,7 +473,11 @@
             color: var(--red)
         }
 
-        /* AI Section */
+        .b-blue {
+            background: #eff6ff;
+            color: var(--primary)
+        }
+
         .ai-bar {
             display: flex;
             gap: 10px
@@ -495,18 +497,24 @@
             line-height: 1.65
         }
 
-        .sql-code {
-            background: #0f172a;
-            color: #38bdf8;
-            padding: 14px;
+        .agent-trace {
+            margin-top: 10px;
+            padding: 12px 14px;
             border-radius: 10px;
+            background: #0f172a;
+            color: #e2e8f0;
             font-family: Consolas,monospace;
-            font-size: 12px;
-            overflow-x: auto;
-            margin-top: 8px
+            font-size: 12px
         }
 
-        /* Modal */
+            .agent-trace div {
+                margin: 3px 0
+            }
+
+            .agent-trace span {
+                color: #38bdf8
+            }
+
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -525,7 +533,7 @@
         .modal {
             background: #fff;
             width: 100%;
-            max-width: 420px;
+            max-width: 440px;
             border-radius: 16px;
             padding: 24px;
             box-shadow: 0 20px 40px rgba(0,0,0,.2)
@@ -611,27 +619,29 @@
                 <a class="nav active" href="/">▦ &nbsp;Genel Bakış</a>
                 <a class="nav" href="#products-section">▣ &nbsp;Ürünler & Stok</a>
                 <a class="nav" href="#sales-section">↗ &nbsp;Satış İşlemleri</a>
-                <a class="nav" href="#assistant-section">✧ &nbsp;AI Asistan</a>
+                <a class="nav" href="#assistant-section">✧ &nbsp;Tool-Calling AI</a>
                 <a class="nav" href="#analytics-section">◔ &nbsp;Grafikler & Analiz</a>
                 <a class="nav" href="#audit-section">🛡 &nbsp;Kayıt Günlüğü</a>
             </div>
         </div>
         <div class="userbox">
             Kullanıcı: <strong>{{ user }}</strong><br>
+            <span class="role-tag">{{ "YÖNETİCİ (ADMIN)" if role == "admin" else "SATIŞ PERSONELİ" }}</span><br>
             <a href="/logout">↪ Oturumu Kapat</a>
         </div>
     </aside>
 
     <main>
-        <!-- Üst Başlık -->
         <div class="topbar">
             <div>
                 <h1>İşletme Özeti</h1>
-                <div class="sub">Stok, kâr marjı, satış operasyonları ve yapay zekâ destekli analiz.</div>
+                <div class="sub">Rol tabanlı stok, kâr marjı, satış operasyonları ve araç çağıran (Tool-Calling) AI ajanı.</div>
             </div>
             <div class="top-actions">
+                {% if role == "admin" %}
                 <a class="chip export" href="/export/sales.csv">⬇ Excel / CSV İndir</a>
-                <span class="chip status">● Sistem Aktif</span>
+                {% endif %}
+                <span class="chip status">● Tool-Calling Agent Aktif</span>
             </div>
         </div>
 
@@ -642,7 +652,7 @@
         <div class="alert err"><span>⚠ {{ error }}</span></div>
         {% endif %}
 
-        <!-- 4 Temiz KPI Kartı -->
+        <!-- KPI KARTLARI -->
         <section class="kpis">
             <div class="kpi">
                 <div class="kpi-label">Toplam Ciro</div>
@@ -666,17 +676,21 @@
             </div>
         </section>
 
-        <!-- 1. ÜRÜN YÖNETİMİ (SEKMELİ & SADE TASARIM) -->
+        <!-- 1. ÜRÜN YÖNETİMİ (RBAC DESTEKLİ) -->
         <section class="card" id="products-section">
             <div class="card-head">
                 <h2 class="card-title">Ürün Yönetimi</h2>
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                     <input id="productSearch" placeholder="Ürün veya kategori ara..." style="width:220px;padding:7px 12px">
+                    {% if role == "admin" %}
                     <div class="tabs">
                         <button type="button" class="tab-btn active" onclick="switchProductTab('active', this)">Aktif Ürünler ({{ products|length }})</button>
                         <button type="button" class="tab-btn" onclick="switchProductTab('add', this)">+ Yeni Ürün Ekle</button>
                         <button type="button" class="tab-btn" onclick="switchProductTab('archived', this)">Arşiv ({{ archived_products|length }})</button>
                     </div>
+                    {% else %}
+                    <span class="badge b-blue">Salt Okunur Görünüm (Satış Personeli)</span>
+                    {% endif %}
                 </div>
             </div>
 
@@ -688,10 +702,12 @@
                             <th>Ürün</th>
                             <th>Kategori</th>
                             <th>Satış Fiyatı</th>
+                            {% if role == "admin" %}
                             <th>Maliyet</th>
-                            <th>Kâr Marjı</th>
-                            <th>Stok</th>
-                            <th style="text-align:right">İşlemler</th>
+                            <th>Kâr Marjı</th>{% endif %}
+                            <th>Stok / Eşik</th>
+                            {% if role == "admin" %}
+                            <th style="text-align:right">İşlemler</th>{% endif %}
                         </tr>
                     </thead>
                     <tbody>
@@ -700,19 +716,22 @@
                             <td><strong>{{ p.name }}</strong> <span style="color:var(--muted);font-size:12px">#{{ p.product_id }}</span></td>
                             <td><span class="badge b-cat">{{ p.category }}</span></td>
                             <td><strong>{{ "%.2f"|format(p.price) }} ₺</strong></td>
+                            {% if role == "admin" %}
                             <td style="color:var(--muted)">{{ "%.2f"|format(p.cost_price) }} ₺</td>
                             <td><span class="badge {% if p.margin_percent >= 20 %}b-ok{% else %}b-warn{% endif %}">%{{ p.margin_percent }}</span></td>
+                            {% endif %}
                             <td>
-                                {% if p.stock <= 5 %}
-                                <span class="badge b-crit">{{ p.stock }} adet (Kritik)</span>
+                                {% if p.is_low_stock %}
+                                <span class="badge b-crit">{{ p.stock }} adet (Eşik: {{ p.min_stock }})</span>
                                 {% else %}
-                                <span class="badge b-ok">{{ p.stock }} adet</span>
+                                <span class="badge b-ok">{{ p.stock }} adet (Eşik: {{ p.min_stock }})</span>
                                 {% endif %}
                             </td>
+                            {% if role == "admin" %}
                             <td style="text-align:right">
                                 <div class="actions-cell" style="justify-content:flex-end">
                                     <button type="button" class="btn btn-ghost"
-                                            onclick="openEditModal('{{ p.product_id }}', '{{ p.name|e }}', '{{ p.category|e }}', '{{ p.price }}', '{{ p.cost_price }}', '{{ p.stock }}')">
+                                            onclick="openEditModal('{{ p.product_id }}', '{{ p.name|e }}', '{{ p.category|e }}', '{{ p.price }}', '{{ p.cost_price }}', '{{ p.stock }}', '{{ p.min_stock }}')">
                                         Düzenle
                                     </button>
                                     <form action="/products/delete" method="post" style="margin:0">
@@ -723,14 +742,16 @@
                                     </form>
                                 </div>
                             </td>
+                            {% endif %}
                         </tr>
                         {% else %}
-                        <tr><td colspan="7" class="empty">Henüz aktif ürün bulunmuyor. Sağ üstten "+ Yeni Ürün Ekle" sekmesini kullanabilirsiniz.</td></tr>
+                        <tr><td colspan="7" class="empty">Henüz aktif ürün bulunmuyor.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
 
+            {% if role == "admin" %}
             <!-- Sekme 2: Yeni Ürün Ekleme Formu -->
             <div id="tab-add" class="hidden">
                 <form action="/products/add" method="post" class="form-row">
@@ -751,8 +772,12 @@
                         <input name="cost_price" type="number" min="0" step="0.01" placeholder="0.00" value="0">
                     </div>
                     <div class="field">
-                        <label>BAŞLANGIÇ STOĞU</label>
+                        <label>STOK</label>
                         <input name="stock" type="number" min="0" placeholder="0" required>
+                    </div>
+                    <div class="field">
+                        <label>KRİTİK EŞİK</label>
+                        <input name="min_stock" type="number" min="0" value="5" required>
                     </div>
                     <button class="btn btn-primary" style="height:39px">+ Kaydet</button>
                 </form>
@@ -790,9 +815,10 @@
                     </tbody>
                 </table>
             </div>
+            {% endif %}
         </section>
 
-        <!-- 2. SATIŞ İŞLEMLERİ -->
+        <!-- 2. SATIŞ İŞLEMLERİ (ADMIN + STAFF) -->
         <section class="card" id="sales-section">
             <div class="card-head">
                 <h2 class="card-title">Satış İşlemi & Son Satışlar</h2>
@@ -852,26 +878,30 @@
             </div>
         </section>
 
-        <!-- 3. AI İŞLETME ASİSTANI -->
+        <!-- 3. TOOL-CALLING AI AJANI -->
         <section class="card" id="assistant-section">
             <div class="card-head">
                 <div>
-                    <h2 class="card-title">✧ AI İşletme Asistanı</h2>
-                    <div class="sub">Sorunuzu doğal dilde yazın; sistem otomatik T-SQL sorgusu üretip veritabanından yanıtlar.</div>
+                    <h2 class="card-title">✧ AI İşletme Ajanı (Salt-Okunur Araç Çağırma)</h2>
+                    <div class="sub">İstek sınıflandırma → Parametreli veritabanı araç çağrısı → Doğrulanmış yanıt.</div>
                 </div>
             </div>
             <form action="/assistant" method="post" class="ai-bar">
-                <input name="question" placeholder="Örn: En yüksek net kâr getiren 3 ürün hangisi?" required>
+                <input name="question" placeholder="Örn: Kritik stokta ürün var mı ve bugünkü ciromuz ne kadar?" required>
                 <button class="btn btn-primary" style="min-width:140px">Soruyu Gönder</button>
             </form>
-            {% if ai_answer %}
-            <div class="ai-answer">{{ ai_answer }}</div>
-            {% if ai_sql %}
+            {% if ai_result %}
+            <div class="ai-answer">{{ ai_result.answer }}</div>
             <details style="margin-top:10px">
-                <summary style="cursor:pointer;color:var(--primary);font-size:12.5px;font-weight:600">Çalıştırılan SQL Sorgusunu Gör</summary>
-                <pre class="sql-code">{{ ai_sql }}</pre>
+                <summary style="cursor:pointer;color:var(--primary);font-size:12.5px;font-weight:600">
+                    Ajan İş Akışı & Araç Çağrıları ({{ ai_result.intent }} | ~{{ ai_result.token_usage }}/{{ ai_result.num_ctx }} token)
+                </summary>
+                <div class="agent-trace">
+                    {% for st in ai_result.steps %}
+                    <div><span>[{{ st.step }}]</span> {{ st.detail }}</div>
+                    {% endfor %}
+                </div>
             </details>
-            {% endif %}
             {% endif %}
         </section>
 
@@ -919,16 +949,17 @@
                 <div class="card-head"><h2 class="card-title">Son İşlem Kayıtları</h2></div>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>İşlem</th><th>Detay</th><th>Zaman</th></tr></thead>
+                        <thead><tr><th>İşlem</th><th>Detay</th><th>Kullanıcı</th><th>Zaman</th></tr></thead>
                         <tbody>
                             {% for log in audit_logs %}
                             <tr>
                                 <td><span class="badge b-cat">{{ log.action }}</span></td>
                                 <td>{{ log.details }}</td>
+                                <td>{{ log.actor }}</td>
                                 <td style="color:var(--muted);white-space:nowrap">{{ log.created_at.strftime("%d.%m %H:%M") }}</td>
                             </tr>
                             {% else %}
-                            <tr><td colspan="3" class="empty">Kayıt bulunmuyor.</td></tr>
+                            <tr><td colspan="4" class="empty">Kayıt bulunmuyor.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -937,7 +968,8 @@
         </section>
     </main>
 
-    <!-- DÜZENLEME MODALI (Açılır Pencere) -->
+    {% if role == "admin" %}
+    <!-- DÜZENLEME MODALI -->
     <div class="modal-backdrop" id="editModal" onclick="if(event.target===this) closeEditModal()">
         <div class="modal">
             <h3>Ürünü Düzenle</h3>
@@ -948,6 +980,7 @@
                 <div class="field"><label>SATIŞ FİYATI (₺)</label><input name="price" id="editPrice" type="number" min="0" step="0.01" required></div>
                 <div class="field"><label>MALİYET FİYATI (₺)</label><input name="cost_price" id="editCost" type="number" min="0" step="0.01"></div>
                 <div class="field"><label>STOK ADEDİ</label><input name="stock" id="editStock" type="number" min="0" required></div>
+                <div class="field"><label>KRİTİK STOK EŞİĞİ</label><input name="min_stock" id="editMinStock" type="number" min="0" required></div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-ghost" onclick="closeEditModal()">Vazgeç</button>
                     <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
@@ -955,18 +988,18 @@
             </form>
         </div>
     </div>
+    {% endif %}
 
     <script>
-// Sekme Geçişi
 function switchProductTab(tab, btn) {
   ['active', 'add', 'archived'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    const el = document.getElementById('tab-' + t);
+    if (el) el.classList.toggle('hidden', t !== tab);
   });
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
 
-// Canlı Arama
 const searchInput = document.getElementById('productSearch');
 if (searchInput) {
   searchInput.addEventListener('input', function() {
@@ -977,21 +1010,20 @@ if (searchInput) {
   });
 }
 
-// Düzenleme Modalı
-function openEditModal(id, name, cat, price, cost, stock) {
+function openEditModal(id, name, cat, price, cost, stock, minStock) {
   document.getElementById('editId').value = id;
   document.getElementById('editName').value = name;
   document.getElementById('editCategory').value = cat;
   document.getElementById('editPrice').value = price;
   document.getElementById('editCost').value = cost;
   document.getElementById('editStock').value = stock;
+  document.getElementById('editMinStock').value = minStock;
   document.getElementById('editModal').classList.add('open');
 }
 function closeEditModal() {
   document.getElementById('editModal').classList.remove('open');
 }
 
-// Canlı Satış Tutarı Önizleme
 const productSelect = document.getElementById('saleProductSelect');
 const qtyInput = document.getElementById('saleQuantityInput');
 const previewBox = document.getElementById('saleTotalPreview');
@@ -1007,7 +1039,6 @@ if (productSelect && qtyInput) {
   updateSalePreview();
 }
 
-// Grafikler
 const dailyLabels = {{ chart_daily_labels | tojson }};
 const dailyRev = {{ chart_daily_revenue | tojson }};
 const dailyProf = {{ chart_daily_profit | tojson }};
