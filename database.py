@@ -1,8 +1,6 @@
 import os
-
 import pyodbc
 from dotenv import load_dotenv
-
 
 load_dotenv()
 
@@ -15,15 +13,10 @@ def get_connection():
     password = os.getenv("DB_PASSWORD")
 
     encrypt = os.getenv("DB_ENCRYPT", "yes")
-    trust_certificate = os.getenv(
-        "DB_TRUST_SERVER_CERTIFICATE",
-        "yes"
-    )
+    trust_certificate = os.getenv("DB_TRUST_SERVER_CERTIFICATE", "yes")
 
     if not password:
-        raise RuntimeError(
-            ".env dosyasinda DB_PASSWORD tanimlanmamis."
-        )
+        raise RuntimeError(".env dosyasinda DB_PASSWORD tanimlanmamis.")
 
     def brace(value):
         return "{" + value.replace("}", "}}") + "}"
@@ -42,12 +35,31 @@ def get_connection():
     return pyodbc.connect(connection_string)
 
 
+def log_audit(action: str, entity: str, details: str = "", actor: str = "system"):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            """
+            INSERT INTO dbo.AuditLogs (action, entity, details, actor)
+            VALUES (?, ?, ?, ?)
+            """,
+            (action[:50], entity[:80], details[:500], actor[:80]),
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+    finally:
+        connection.close()
+
+
 def initialize_database():
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
+        # 1. Temel Tablolar (Yoksa olustur)
         cursor.execute("""
             IF OBJECT_ID('dbo.Products', 'U') IS NULL
             BEGIN
@@ -55,14 +67,16 @@ def initialize_database():
                 (
                     product_id INT IDENTITY(1,1) PRIMARY KEY,
                     name NVARCHAR(150) NOT NULL,
+                    category NVARCHAR(80) NOT NULL DEFAULT N'Genel',
                     price DECIMAL(12,2) NOT NULL,
+                    cost_price DECIMAL(12,2) NOT NULL DEFAULT 0,
                     stock INT NOT NULL,
+                    is_active BIT NOT NULL DEFAULT 1,
+                    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
 
-                    CONSTRAINT CK_Products_Price
-                        CHECK (price >= 0),
-
-                    CONSTRAINT CK_Products_Stock
-                        CHECK (stock >= 0)
+                    CONSTRAINT CK_Products_Price CHECK (price >= 0),
+                    CONSTRAINT CK_Products_CostPrice CHECK (cost_price >= 0),
+                    CONSTRAINT CK_Products_Stock CHECK (stock >= 0)
                 );
             END;
 
@@ -75,24 +89,72 @@ def initialize_database():
                     product_name NVARCHAR(150) NOT NULL,
                     quantity INT NOT NULL,
                     unit_price DECIMAL(12,2) NOT NULL,
+                    unit_cost DECIMAL(12,2) NOT NULL DEFAULT 0,
                     total_price DECIMAL(14,2) NOT NULL,
-                    sale_date DATETIME2 NOT NULL
-                        DEFAULT SYSDATETIME(),
+                    profit DECIMAL(14,2) NOT NULL DEFAULT 0,
+                    sale_date DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
 
-                    CONSTRAINT CK_Sales_Quantity
-                        CHECK (quantity > 0),
-
-                    CONSTRAINT CK_Sales_UnitPrice
-                        CHECK (unit_price >= 0),
-
-                    CONSTRAINT CK_Sales_TotalPrice
-                        CHECK (total_price >= 0),
+                    CONSTRAINT CK_Sales_Quantity CHECK (quantity > 0),
+                    CONSTRAINT CK_Sales_UnitPrice CHECK (unit_price >= 0),
+                    CONSTRAINT CK_Sales_TotalPrice CHECK (total_price >= 0),
 
                     CONSTRAINT FK_Sales_Products
                         FOREIGN KEY (product_id)
                         REFERENCES dbo.Products(product_id)
                         ON DELETE SET NULL
                 );
+            END;
+
+            IF OBJECT_ID('dbo.AuditLogs', 'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.AuditLogs
+                (
+                    log_id INT IDENTITY(1,1) PRIMARY KEY,
+                    action NVARCHAR(50) NOT NULL,
+                    entity NVARCHAR(80) NOT NULL,
+                    details NVARCHAR(500) NULL,
+                    actor NVARCHAR(80) NOT NULL DEFAULT N'system',
+                    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+                );
+            END;
+        """)
+
+        # 2. Mevcut V1 Tablolari Icin Veri Kayipsiz Migration (Kolon Ekleme)
+        cursor.execute("""
+            IF COL_LENGTH('dbo.Products', 'category') IS NULL
+                ALTER TABLE dbo.Products ADD category NVARCHAR(80) NOT NULL CONSTRAINT DF_Products_Category DEFAULT N'Genel';
+
+            IF COL_LENGTH('dbo.Products', 'cost_price') IS NULL
+                ALTER TABLE dbo.Products ADD cost_price DECIMAL(12,2) NOT NULL CONSTRAINT DF_Products_CostPrice DEFAULT 0;
+
+            IF COL_LENGTH('dbo.Products', 'is_active') IS NULL
+                ALTER TABLE dbo.Products ADD is_active BIT NOT NULL CONSTRAINT DF_Products_IsActive DEFAULT 1;
+
+            IF COL_LENGTH('dbo.Products', 'created_at') IS NULL
+                ALTER TABLE dbo.Products ADD created_at DATETIME2 NOT NULL CONSTRAINT DF_Products_CreatedAt DEFAULT SYSDATETIME();
+
+            IF COL_LENGTH('dbo.Sales', 'unit_cost') IS NULL
+                ALTER TABLE dbo.Sales ADD unit_cost DECIMAL(12,2) NOT NULL CONSTRAINT DF_Sales_UnitCost DEFAULT 0;
+
+            IF COL_LENGTH('dbo.Sales', 'profit') IS NULL
+                ALTER TABLE dbo.Sales ADD profit DECIMAL(14,2) NOT NULL CONSTRAINT DF_Sales_Profit DEFAULT 0;
+        """)
+
+        # 3. Eski FK Kisitini ON DELETE SET NULL Olarak Guvenceye Al
+        cursor.execute("""
+            IF EXISTS (
+                SELECT 1
+                FROM sys.foreign_keys
+                WHERE name = 'FK_Sales_Products'
+                  AND delete_referential_action_desc <> 'SET_NULL'
+            )
+            BEGIN
+                ALTER TABLE dbo.Sales DROP CONSTRAINT FK_Sales_Products;
+                ALTER TABLE dbo.Sales
+                    ADD CONSTRAINT FK_Sales_Products
+                    FOREIGN KEY (product_id)
+                    REFERENCES dbo.Products(product_id)
+                    ON DELETE SET NULL;
             END;
         """)
 

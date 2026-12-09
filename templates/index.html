@@ -1,87 +1,699 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Business Management</title>
-<style>
-:root{--bg:#f3f6fb;--nav:#111827;--blue:#315efb;--ink:#182235;--muted:#718096;--line:#e6ebf2;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Segoe UI,Arial;color:var(--ink)}
-.sidebar{position:fixed;inset:0 auto 0 0;width:225px;background:var(--nav);color:#fff;padding:26px 18px}
-.brand{font-size:17px;font-weight:700;line-height:1.5;margin:0 0 35px}.brand span{color:#8da8ff}
-.nav{display:block;padding:12px 13px;margin:5px 0;border-radius:9px;color:#cbd5e1;text-decoration:none}.nav.active,.nav:hover{background:#26344c;color:white}
-main{margin-left:225px;padding:30px;max-width:1500px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-h1{font-size:25px;margin:0 0 5px}.sub{color:var(--muted)}.pill{background:#e5edff;color:#315efb;padding:8px 12px;border-radius:20px;font-weight:600}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:19px;box-shadow:0 3px 12px #1b2b4410}
-.k{color:var(--muted);font-size:12px}.v{font-size:25px;font-weight:700;margin-top:9px}.unit{font-size:13px;color:var(--muted);font-weight:500}
-.layout{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-bottom:18px}.panel h2{font-size:16px;margin:0 0 17px}
-.forms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-input,button{font:inherit;border-radius:8px;padding:10px;border:1px solid #dce3ed;width:100%;min-width:0}
-button{background:var(--blue);color:white;border:0;font-weight:600;cursor:pointer}button.danger{background:#fff0f0;color:#c43c3c;border:1px solid #ffdada}button.secondary{background:#edf2ff;color:#315efb}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}
-.inline{display:flex;gap:6px}.inline input{padding:7px}.inline button{width:auto;padding:7px 10px}
-.notice{padding:12px 15px;border-radius:9px;margin-bottom:16px;background:#e8f8ef;color:#187344}.error{background:#fff0f0;color:#b42318}
-.ai{display:flex;gap:10px}.ai input{flex:1}.answer{white-space:pre-wrap;background:#f4f7ff;border-radius:9px;padding:14px;margin-top:13px;line-height:1.6}
-.low{color:#c43c3c;font-weight:700}.empty{color:var(--muted);padding:12px}
-@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
-@media(max-width:700px){.sidebar{position:static;width:auto;padding:15px}.brand{margin:0 0 10px}.nav{display:inline-block;margin:2px;padding:8px}main{margin:0;padding:16px}.cards{grid-template-columns:1fr 1fr}.forms{grid-template-columns:1fr}.top{align-items:flex-start;gap:10px}}
-</style></head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Business Management V2</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #f3f6fb;
+            --nav: #111827;
+            --blue: #315efb;
+            --ink: #182235;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --white: #fff;
+            --green: #15803d;
+            --red: #b91c1c
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font: 14px Segoe UI,Arial;
+            color: var(--ink)
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 235px;
+            background: var(--nav);
+            color: #fff;
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between
+        }
+
+        .brand {
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.45;
+            margin: 0 0 28px
+        }
+
+            .brand span {
+                color: #8da8ff
+            }
+
+        .nav {
+            display: block;
+            padding: 11px 13px;
+            margin: 4px 0;
+            border-radius: 9px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13.5px
+        }
+
+            .nav.active, .nav:hover {
+                background: #26344c;
+                color: #fff
+            }
+
+        .userbox {
+            border-top: 1px solid #1f2937;
+            padding-top: 14px;
+            font-size: 12.5px;
+            color: #94a3b8
+        }
+
+            .userbox a {
+                color: #fca5a5;
+                text-decoration: none;
+                display: inline-block;
+                margin-top: 6px;
+                font-weight: 600
+            }
+
+        main {
+            margin-left: 235px;
+            padding: 28px;
+            max-width: 1580px
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0 0 4px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .actions-top {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .pill {
+            background: #e5edff;
+            color: #315efb;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12.5px;
+            text-decoration: none
+        }
+
+            .pill.green {
+                background: #dcfce7;
+                color: #15803d
+            }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(5,1fr);
+            gap: 14px;
+            margin-bottom: 20px
+        }
+
+        .card, .panel {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 18px;
+            box-shadow: 0 3px 12px #1b2b440d
+        }
+
+        .k {
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: .3px
+        }
+
+        .v {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 8px
+        }
+
+        .unit {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500
+        }
+
+        .profit-v {
+            color: var(--green)
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px
+        }
+
+        .layout-equal {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+            align-items: start
+        }
+
+        .panel h2 {
+            font-size: 15.5px;
+            margin: 0 0 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .forms {
+            display: grid;
+            grid-template-columns: repeat(5,1fr);
+            gap: 8px;
+            margin-bottom: 14px
+        }
+
+        .sales-forms {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 1.2fr;
+            gap: 8px;
+            margin-bottom: 14px
+        }
+
+        .preview-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        input, select, button {
+            font: inherit;
+            border-radius: 8px;
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            width: 100%;
+            min-width: 0
+        }
+
+        button {
+            background: var(--blue);
+            color: #fff;
+            border: 0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s
+        }
+
+            button:hover {
+                background: #234be0
+            }
+
+            button.sale-btn {
+                background: #15803d
+            }
+
+                button.sale-btn:hover {
+                    background: #166534
+                }
+
+            button.danger {
+                background: #fff1f2;
+                color: var(--red);
+                border: 1px solid #fecdd3;
+                padding: 6px 9px;
+                font-size: 12px
+            }
+
+            button.secondary {
+                background: #edf2ff;
+                color: var(--blue);
+                padding: 6px 9px;
+                font-size: 12px
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px 7px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 12px
+        }
+
+        .notice {
+            padding: 12px 15px;
+            border-radius: 9px;
+            margin-bottom: 16px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 500
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .ai {
+            display: flex;
+            gap: 10px
+        }
+
+            .ai input {
+                flex: 1
+            }
+
+        .answer {
+            white-space: pre-wrap;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 15px;
+            margin-top: 13px;
+            line-height: 1.6
+        }
+
+        .sql-box {
+            background: #0f172a;
+            color: #38bdf8;
+            font-family: Consolas,monospace;
+            font-size: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            overflow-x: auto
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11.5px;
+            font-weight: 600;
+            display: inline-block
+        }
+
+        .b-crit {
+            background: #fee2e2;
+            color: #b91c1c
+        }
+
+        .b-warn {
+            background: #fef3c7;
+            color: #b45309
+        }
+
+        .b-ok {
+            background: #dcfce7;
+            color: #15803d
+        }
+
+        .b-cat {
+            background: #f1f5f9;
+            color: #475569
+        }
+
+        .low {
+            color: var(--red);
+            font-weight: 700
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 12px
+        }
+
+        @media(max-width:1280px) {
+            .cards {
+                grid-template-columns: repeat(3,1fr)
+            }
+
+            .charts, .layout-equal {
+                grid-template-columns: 1fr
+            }
+
+            .forms {
+                grid-template-columns: repeat(2,1fr)
+            }
+
+            .sales-forms {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:750px) {
+            .sidebar {
+                position: static;
+                width: auto
+            }
+
+            .nav {
+                display: inline-block;
+                padding: 8px
+            }
+
+            main {
+                margin: 0;
+                padding: 16px
+            }
+
+            .cards {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .forms {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
 <body>
-<aside class="sidebar">
- <div class="brand">AI BUSINESS<br><span>MANAGEMENT SYSTEM</span></div>
- <a class="nav active" href="/">▦ &nbsp; Genel Bakış</a>
- <a class="nav" href="#products">▣ &nbsp; Ürün Yönetimi</a>
- <a class="nav" href="#sales">↗ &nbsp; Satış İşlemleri</a>
- <a class="nav" href="#history">▤ &nbsp; Satış Geçmişi</a>
- <a class="nav" href="#assistant">✧ &nbsp; AI Asistanı</a>
-</aside>
-<main>
- <div class="top"><div><h1>Genel Bakış</h1><div class="sub">İşletmenizin güncel durumunu buradan yönetin.</div></div><div class="pill">● Yerel Sistem</div></div>
- {% if message %}<div class="notice">{{ message }}</div>{% endif %}
- {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
- <section class="cards">
-  <div class="card"><div class="k">SATIŞ İŞLEMİ</div><div class="v">{{ sale_count }}</div></div>
-  <div class="card"><div class="k">SATILAN ÜRÜN ADEDİ</div><div class="v">{{ total_quantity }}</div></div>
-  <div class="card"><div class="k">TOPLAM CİRO</div><div class="v">{{ "%.2f"|format(total_revenue) }} <span class="unit">TL</span></div></div>
-  <div class="card"><div class="k">BUGÜNKÜ CİRO</div><div class="v">{{ "%.2f"|format(today_revenue) }} <span class="unit">TL</span></div></div>
- </section>
- <section class="layout">
-  <div class="panel" id="products"><h2>Ürün Yönetimi</h2>
-   <form action="/products/add" method="post" class="forms">
-    <input name="name" placeholder="Ürün adı" required><input name="price" type="number" min="0" step="0.01" placeholder="Fiyat (TL)" required><input name="stock" type="number" min="0" placeholder="Stok" required>
-    <button style="grid-column:1/-1">＋ Ürün Ekle</button>
-   </form>
-   <table><thead><tr><th>ID</th><th>Ürün</th><th>Fiyat</th><th>Stok</th><th>İşlem</th></tr></thead><tbody>
-   {% for p in products %}<tr><td>{{ p.product_id }}</td><td>{{ p.name }}</td><td>{{ "%.2f"|format(p.price) }} TL</td><td class="{% if p.stock <= 5 %}low{% endif %}">{{ p.stock }}</td><td>
-    <details><summary style="cursor:pointer;color:#315efb">Düzenle</summary>
-     <form action="/products/update" method="post" style="min-width:190px;margin-top:8px">
-      <input type="hidden" name="product_id" value="{{ p.product_id }}">
-      <input name="name" value="{{ p.name }}" aria-label="Ürün adı">
-      <input name="price" type="number" min="0" step="0.01" value="{{ p.price }}" aria-label="Fiyat">
-      <input name="stock" type="number" min="0" value="{{ p.stock }}" aria-label="Stok">
-      <button class="secondary" style="margin:4px 0">Kaydet</button>
-     </form>
-    </details>
-    <form action="/products/delete" method="post" style="margin-top:5px"><input type="hidden" name="product_id" value="{{ p.product_id }}"><button class="danger" onclick="return confirm('Ürün silinsin mi?')">Sil</button></form>
-   </td></tr>{% else %}<tr><td colspan="5" class="empty">Henüz ürün yok.</td></tr>{% endfor %}
-   </tbody></table>
-  </div>
-  <div class="panel" id="sales"><h2>Hızlı Satış</h2>
-   <form action="/sales" method="post">
-    <label class="k">ÜRÜN</label><select name="product_id" required style="width:100%;padding:10px;border:1px solid #dce3ed;border-radius:8px;margin:7px 0 13px">
-    {% for p in products %}<option value="{{ p.product_id }}">{{ p.name }} — Stok: {{ p.stock }} — {{ "%.2f"|format(p.price) }} TL</option>{% endfor %}
-    </select><label class="k">SATIŞ ADEDİ</label><input type="number" name="quantity" min="1" required placeholder="Adet" style="margin:7px 0 13px">
-    <button>Satışı Tamamla</button>
-   </form>
-   <h2 style="margin-top:24px">Kritik Stok Uyarıları</h2>
-   {% for item in low_stock %}<p class="low">⚠ {{ item.name }} — {{ item.stock }} adet kaldı</p>{% else %}<p class="sub">Kritik stokta ürün bulunmuyor.</p>{% endfor %}
-  </div>
- </section>
- <section class="panel" id="history" style="margin-bottom:18px"><h2>Son Satışlar</h2>
- <table><thead><tr><th>Satış ID</th><th>Ürün</th><th>Adet</th><th>Birim Fiyat</th><th>Toplam</th><th>Tarih</th></tr></thead><tbody>
- {% for s in sales %}<tr><td>#{{ s.sale_id }}</td><td>{{ s.product_name }}</td><td>{{ s.quantity }}</td><td>{{ "%.2f"|format(s.unit_price) }} TL</td><td>{{ "%.2f"|format(s.total_price) }} TL</td><td>{{ s.sale_date.strftime("%d.%m.%Y %H:%M") }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Satış kaydı bulunmuyor.</td></tr>{% endfor %}
- </tbody></table></section>
- <section class="panel" id="assistant"><h2>✧ AI İşletme Asistanı</h2><p class="sub">İşletme verilerin hakkında soru sor. Yanıt Ollama üzerinden yerel olarak üretilir.</p>
- <form action="/assistant" method="post" class="ai"><input name="question" placeholder="Örn: En çok hangi ürün satılmış?" required><button style="width:140px">Soruyu Gönder</button></form>
- {% if ai_answer %}<div class="answer">{{ ai_answer }}</div>{% endif %}
- </section>
-</main></body></html>
+    <aside class="sidebar">
+        <div>
+            <div class="brand">AI BUSINESS<br><span>MANAGEMENT V2</span></div>
+            <a class="nav active" href="/">▦ &nbsp; Genel Bakış</a>
+            <a class="nav" href="#analytics">◔ &nbsp; Grafikler & Analiz</a>
+            <a class="nav" href="#products">▣ &nbsp; Ürün Yönetimi</a>
+            <a class="nav" href="#sales">↗ &nbsp; Satış İşlemi</a>
+            <a class="nav" href="#forecast">⚡ &nbsp; Stok Tahmini</a>
+            <a class="nav" href="#assistant">✧ &nbsp; Text-to-SQL AI</a>
+            <a class="nav" href="#audit">🛡 &nbsp; Denetim Günlüğü</a>
+        </div>
+        <div class="userbox">
+            Aktif Kullanıcı: <strong>{{ user }}</strong><br>
+            <a href="/logout">↪ Çıkış Yap</a>
+        </div>
+    </aside>
+
+    <main>
+        <div class="top">
+            <div>
+                <h1>Yönetim Paneli</h1>
+                <div class="sub">Gerçek zamanlı stok, kâr marjı, tahminleme ve Text-to-SQL karar destek sistemi.</div>
+            </div>
+            <div class="actions-top">
+                <a class="pill green" href="/export/sales.csv">⬇ Satış Raporu (CSV)</a>
+                <span class="pill">● MSSQL + Ollama Aktif</span>
+            </div>
+        </div>
+
+        {% if message %}<div class="notice">{{ message }}</div>{% endif %}
+        {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+
+        <!-- KPI KARTLARI -->
+        <section class="cards">
+            <div class="card"><div class="k">SATIŞ İŞLEMİ</div><div class="v">{{ sale_count }}</div></div>
+            <div class="card"><div class="k">SATILAN ADET</div><div class="v">{{ total_quantity }}</div></div>
+            <div class="card"><div class="k">TOPLAM CİRO</div><div class="v">{{ "%.2f"|format(total_revenue) }} <span class="unit">TL</span></div></div>
+            <div class="card"><div class="k">TOPLAM NET KÂR</div><div class="v profit-v">{{ "%.2f"|format(total_profit) }} <span class="unit">TL</span></div></div>
+            <div class="card"><div class="k">BUGÜNKÜ CİRO / KÂR</div><div class="v">{{ "%.0f"|format(today_revenue) }} / <span class="profit-v">{{ "%.0f"|format(today_profit) }}</span> <span class="unit">TL</span></div></div>
+        </section>
+
+        <!-- GRAFIKLER -->
+        <section class="charts" id="analytics">
+            <div class="panel">
+                <h2>Son 7 Günlük Ciro ve Net Kâr Trendi (TL)</h2>
+                <canvas id="dailyChart" height="110"></canvas>
+            </div>
+            <div class="panel">
+                <h2>En Çok Ciro Getiren Ürünler (TL)</h2>
+                <canvas id="topChart" height="165"></canvas>
+            </div>
+        </section>
+
+        <!-- ESIT YAN YANA ANA OPERASYON PANELLERI: URUN EKLEME & SATIS ISLEMI -->
+        <section class="layout-equal">
+            <!-- SOL PANEL: URUN YONETIMI -->
+            <div class="panel" id="products">
+                <h2>Ürün, Maliyet ve Stok Yönetimi</h2>
+                <form action="/products/add" method="post" class="forms">
+                    <input name="name" placeholder="Ürün adı" required>
+                    <input name="category" placeholder="Kategori" value="Genel">
+                    <input name="price" type="number" min="0" step="0.01" placeholder="Satış Fiyatı" required>
+                    <input name="cost_price" type="number" min="0" step="0.01" placeholder="Maliyet" value="0">
+                    <input name="stock" type="number" min="0" placeholder="Stok" required>
+                    <button style="grid-column:1/-1">＋ Yeni Ürün Ekle</button>
+                </form>
+
+                <table>
+                    <thead><tr><th>ID</th><th>Ürün / Kategori</th><th>Satış / Maliyet</th><th>Marj</th><th>Stok</th><th>İşlem</th></tr></thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td>{{ p.product_id }}</td>
+                            <td><strong>{{ p.name }}</strong><br><span class="badge b-cat">{{ p.category }}</span></td>
+                            <td>{{ "%.2f"|format(p.price) }} TL<br><span class="sub">Maliyet: {{ "%.2f"|format(p.cost_price) }} TL</span></td>
+                            <td><span class="badge {% if p.margin_percent >= 20 %}b-ok{% else %}b-warn{% endif %}">%{{ p.margin_percent }}</span></td>
+                            <td class="{% if p.stock <= 5 %}low{% endif %}">{{ p.stock }}</td>
+                            <td>
+                                <details>
+                                    <summary style="cursor:pointer;color:#315efb;font-size:12.5px">Düzenle</summary>
+                                    <form action="/products/update" method="post" style="min-width:190px;margin-top:6px;display:grid;gap:5px">
+                                        <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                                        <input name="name" value="{{ p.name }}" placeholder="Ürün adı">
+                                        <input name="category" value="{{ p.category }}" placeholder="Kategori">
+                                        <input name="price" type="number" min="0" step="0.01" value="{{ p.price }}" placeholder="Satış fiyatı">
+                                        <input name="cost_price" type="number" min="0" step="0.01" value="{{ p.cost_price }}" placeholder="Maliyet">
+                                        <input name="stock" type="number" min="0" value="{{ p.stock }}" placeholder="Stok">
+                                        <button class="secondary">Kaydet</button>
+                                    </form>
+                                </details>
+                                <form action="/products/delete" method="post" style="margin-top:5px">
+                                    <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                                    <button class="danger" onclick="return confirm('Satış geçmişi varsa ürün arşivlenecek, yoksa silinecek. Onaylıyor musunuz?')">Sil / Arşivle</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="empty">Aktif ürün bulunmuyor.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% if archived_products %}
+                <details style="margin-top:14px">
+                    <summary style="cursor:pointer;color:#64748b;font-weight:600">Arşivlenmiş Ürünler ({{ archived_products|length }})</summary>
+                    <table style="margin-top:8px">
+                        <thead><tr><th>ID</th><th>Ürün</th><th>Kategori</th><th>Son Fiyat</th><th>İşlem</th></tr></thead>
+                        <tbody>
+                            {% for ap in archived_products %}
+                            <tr>
+                                <td>{{ ap.product_id }}</td>
+                                <td>{{ ap.name }}</td>
+                                <td>{{ ap.category }}</td>
+                                <td>{{ "%.2f"|format(ap.price) }} TL</td>
+                                <td>
+                                    <form action="/products/restore" method="post">
+                                        <input type="hidden" name="product_id" value="{{ ap.product_id }}">
+                                        <button class="secondary">Geri Yükle</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </details>
+                {% endif %}
+            </div>
+
+            <!-- SAG PANEL: SATIS ISLEMI (YENI URUN EKLE TARZINDA TAM BOY) -->
+            <div class="panel" id="sales">
+                <h2>Satış İşlemi</h2>
+                <form action="/sales" method="post" class="sales-forms">
+                    <select name="product_id" id="saleProductSelect" required>
+                        {% for p in products %}
+                        <option value="{{ p.product_id }}" data-price="{{ p.price }}" data-stock="{{ p.stock }}">
+                            [{{ p.category }}] {{ p.name }} (Stok: {{ p.stock }} — {{ "%.2f"|format(p.price) }} TL)
+                        </option>
+                        {% else %}
+                        <option value="" disabled selected>Satılacak ürün bulunmuyor</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="quantity" id="saleQuantityInput" min="1" value="1" required placeholder="Satış Adedi">
+                    <div class="preview-box" id="saleTotalPreview">Toplam: 0.00 TL</div>
+                    <button class="sale-btn" style="grid-column:1/-1">＋ Satış İşlemi Yap</button>
+                </form>
+
+                <table>
+                    <thead><tr><th>ID</th><th>Satılan Ürün</th><th>Adet</th><th>Tutar</th><th>Net Kâr</th><th>Tarih</th></tr></thead>
+                    <tbody>
+                        {% for s in sales %}
+                        <tr>
+                            <td>#{{ s.sale_id }}</td>
+                            <td><strong>{{ s.product_name }}</strong></td>
+                            <td>{{ s.quantity }}</td>
+                            <td>{{ "%.2f"|format(s.total_price) }} TL</td>
+                            <td class="profit-v">+{{ "%.2f"|format(s.profit) }} TL</td>
+                            <td>{{ s.sale_date.strftime("%d.%m.%Y %H:%M") }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="empty">Henüz satış kaydı bulunmuyor.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- AI ASISTAN -->
+        <section class="panel" id="assistant" style="margin-bottom:18px">
+            <h2>✧ AI İşletme Asistanı (Text-to-SQL + Self-Correction)</h2>
+            <p class="sub">Doğal dilde soru sorun; asistan T-SQL sorgusu üretip veritabanında doğrular ve sonuçları yorumlar.</p>
+            <form action="/assistant" method="post" class="ai">
+                <input name="question" placeholder="Örn: En yüksek net kâr getiren 3 ürün hangisi ve mevcut stokları yeterli mi?" required>
+                <button style="width:160px">Analiz Et</button>
+            </form>
+            {% if ai_answer %}
+            <div class="answer">{{ ai_answer }}</div>
+            {% if ai_sql %}
+            <details style="margin-top:10px">
+                <summary style="cursor:pointer;color:#315efb;font-size:12.5px;font-weight:600">Arka Planda Çalıştırılan T-SQL Sorgusunu Göster</summary>
+                <pre class="sql-box">{{ ai_sql }}</pre>
+            </details>
+            {% endif %}
+            {% endif %}
+        </section>
+
+        <!-- STOK TAHMINI VE DENETIM GUNLUGU -->
+        <section class="layout-equal">
+            <div class="panel" id="forecast">
+                <h2>Akıllı Stok Tükenme Tahmini (30 Günlük Hız)</h2>
+                <table>
+                    <thead><tr><th>Ürün</th><th>Stok</th><th>Günlük Hız</th><th>Tahmini Süre</th></tr></thead>
+                    <tbody>
+                        {% for f in forecasts %}
+                        <tr>
+                            <td>{{ f.name }}</td>
+                            <td class="{% if f.stock <= 5 %}low{% endif %}">{{ f.stock }}</td>
+                            <td>{{ f.daily_velocity }} adet/gün</td>
+                            <td>
+                                {% if f.stock == 0 %}
+                                <span class="badge b-crit">Tükendi</span>
+                                {% elif f.days_left is not none and f.days_left <= 7 %}
+                                <span class="badge b-crit">~{{ f.days_left }} gün (Kritik)</span>
+                                {% elif f.days_left is not none and f.days_left <= 21 %}
+                                <span class="badge b-warn">~{{ f.days_left }} gün</span>
+                                {% elif f.days_left is not none %}
+                                <span class="badge b-ok">~{{ f.days_left }} gün</span>
+                                {% else %}
+                                <span class="sub">Son 30 günde satış yok</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="empty">Veri yok.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel" id="audit">
+                <h2>Denetim Günlüğü (Audit Log)</h2>
+                <table>
+                    <thead><tr><th>İşlem</th><th>Detay</th><th>Kullanıcı</th><th>Zaman</th></tr></thead>
+                    <tbody>
+                        {% for log in audit_logs %}
+                        <tr>
+                            <td><span class="badge b-cat">{{ log.action }}</span></td>
+                            <td>{{ log.details }}</td>
+                            <td>{{ log.actor }}</td>
+                            <td>{{ log.created_at.strftime("%d.%m %H:%M") }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="empty">Henüz kayıt yok.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+// Canli Satis Tutari Onizleme
+const productSelect = document.getElementById('saleProductSelect');
+const qtyInput = document.getElementById('saleQuantityInput');
+const previewBox = document.getElementById('saleTotalPreview');
+
+function updateSalePreview() {
+  if (!productSelect || !productSelect.selectedOptions.length) return;
+  const opt = productSelect.selectedOptions[0];
+  const price = parseFloat(opt.dataset.price || '0');
+  const qty = parseInt(qtyInput.value || '0', 10);
+  const total = (price * (qty > 0 ? qty : 0)).toFixed(2);
+  previewBox.textContent = `Toplam: ${total} TL`;
+}
+
+if (productSelect && qtyInput) {
+  productSelect.addEventListener('change', updateSalePreview);
+  qtyInput.addEventListener('input', updateSalePreview);
+  updateSalePreview();
+}
+
+// Grafikler
+const dailyLabels = {{ chart_daily_labels | tojson }};
+const dailyRev = {{ chart_daily_revenue | tojson }};
+const dailyProf = {{ chart_daily_profit | tojson }};
+
+new Chart(document.getElementById('dailyChart'), {
+  type: 'line',
+  data: {
+    labels: dailyLabels.length ? dailyLabels : ['Veri Yok'],
+    datasets: [
+      { label: 'Günlük Ciro (TL)', data: dailyRev.length ? dailyRev : [0], borderColor: '#315efb', backgroundColor: 'rgba(49,94,251,0.1)', fill: true, tension: 0.3 },
+      { label: 'Net Kâr (TL)', data: dailyProf.length ? dailyProf : [0], borderColor: '#15803d', backgroundColor: 'rgba(21,128,61,0.1)', fill: true, tension: 0.3 }
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'top' } } }
+});
+
+const topLabels = {{ chart_top_labels | tojson }};
+const topValues = {{ chart_top_values | tojson }};
+
+new Chart(document.getElementById('topChart'), {
+  type: 'doughnut',
+  data: {
+    labels: topLabels.length ? topLabels : ['Satış Yok'],
+    datasets: [{ data: topValues.length ? topValues : [1], backgroundColor: ['#315efb', '#15803d', '#f59e0b', '#8b5cf6', '#ec4899'] }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+    </script>
+</body>
+</html>
